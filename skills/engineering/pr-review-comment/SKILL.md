@@ -26,10 +26,15 @@ validate, and report. The policy selects the reviewer; this skill does not.
    - Use the existing validated policy reader when available. Otherwise verify
      the same version-1 contract: a regular, non-symlink file of at most 8192
      bytes; a JSON object with exactly `version` (integer `1`) and
-     `externalReviewer`; the latter has exactly `id`, `displayName`, `adapter`
-     and `checkName`. Only `adapter: github-check` is supported. The `id` matches
-     `^[a-z][a-z0-9-]{0,63}$`; both labels match
-     `^[A-Za-z0-9][A-Za-z0-9 ._:/()-]{0,127}$` and have no surrounding whitespace.
+     `externalReviewer`. The reviewer has common `id`, `displayName`, `adapter`
+     fields plus exactly the fields for its adapter, with no extra keys:
+     - `github-check`: `checkName`;
+     - `codex-connector`: `botNodeId` and `botLogin`.
+     The `id` matches `^[a-z][a-z0-9-]{0,63}$`; `displayName` and `checkName`
+     match `^[A-Za-z0-9][A-Za-z0-9 ._:/()-]{0,127}$`. The `botNodeId` matches
+     `^[A-Za-z0-9_+/=-]{1,256}$`; `botLogin` matches
+     `^[A-Za-z0-9][A-Za-z0-9-]{0,99}(?:\[bot\])?$`. All fields are strings;
+     no surrounding whitespace is allowed. No other adapter is supported.
      If file properties or field validation cannot be verified, report blocked.
    - Missing, invalid, unreadable or unsupported policy blocks automatic fixes,
      thread resolution and closeout: no fallback reviewer, substituted check
@@ -43,6 +48,17 @@ validate, and report. The policy selects the reviewer; this skill does not.
      all matching checks must pass. A narrative PASS or score is not check
      evidence. Inspecting attributable feedback while a check is pending or
      failed is allowed; it does not make the PR mergeable.
+   - For `codex-connector`, collect bounded `gh_safe pr_review_evidence` for
+     the exact repository, PR, `requestCommentId` and `expectedHeadSha`.
+     Authenticate the configured `botNodeId`, `botLogin` and Bot type; policy
+     labels and matching prose do not authenticate the author. Only a formal
+     `APPROVED` review on the exact commit is candidate approval, not
+     whole-closeout proof. `COMMENTED` reviews, prose, scores and reactions are not approval.
+     A thumbs-up has no reviewed SHA; the request-associated HEAD is current
+     state, not history. Collection success is not approval; never invent a check.
+     The collector cannot establish the newest request: request-based completion
+     stays blocked/manual, never PASS. Clean reaction-only reviews need manual
+     merge. Do not substitute a trigger inferred from reviewer labels.
    - For any merge decision, follow `~/.pi/agent/scheduler-rules.md` Rule 1:
      required CI, configured review, all unresolved threads, bracketed HEAD
      reads and sensitive-path/manual-merge restrictions remain separate gates.
@@ -162,7 +178,7 @@ validate, and report. The policy selects the reviewer; this skill does not.
      that resolution awaits the validated fix reaching the remote PR HEAD.
 
 8. **Close out**
-   - Summarize PR URL/state/HEAD, configured reviewer and check status,
+   - Summarize PR URL/state/HEAD, configured reviewer and adapter evidence status,
      attributable comments and classification, changed files, validation,
      each fixed thread's resolution, and all unresolved, ambiguous or deferred
      feedback. State any policy or evidence blocker explicitly.
