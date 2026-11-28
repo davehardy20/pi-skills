@@ -80,7 +80,7 @@ test("connector evidence stays identity-bound and blocked without completion pro
 	assert.match(text, /candidate.*not\s+whole-closeout proof/is);
 	assert.match(text, /reactions are not approval/);
 	assert.match(text, /never invent a check/i);
-	assert.doesNotMatch(text, /Only `adapter: github-check` is supported/);
+	assert.ok(!/Only `adapter: github-check` is supported/.test(text));
 });
 
 test("does not equate policy labels with authenticated comment authors", async () => {
