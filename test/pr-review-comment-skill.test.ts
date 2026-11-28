@@ -21,7 +21,9 @@ test("configured-reviewer comment skill is discoverable without a provider assum
 	assert.notEqual(metadata["disable-model-invocation"], true);
 	assert.match(metadata.description, /configured reviewer/i);
 	assert.match(metadata.description, /review comments/i);
-	assert.ok(!/\b(?:Codex|Greptile)\b/i.test(text));
+	assert.ok(
+		!/\b(?:Codex|Greptile)\b/i.test(text.replaceAll("codex-connector", "")),
+	);
 	assert.ok(!/@[a-z][a-z0-9-]* review/i.test(text));
 });
 
@@ -56,6 +58,29 @@ test("requires exact-HEAD configured-check evidence rather than a narrative appr
 	assert.match(text, /bracketed/i);
 	assert.match(text, /required CI/);
 	assert.match(text, /sensitive.path/i);
+});
+
+test("connector evidence stays identity-bound and blocked without completion proof", async () => {
+	const { text } = await loadSkill();
+	for (const field of [
+		"codex-connector",
+		"botNodeId",
+		"botLogin",
+		"pr_review_evidence",
+		"requestCommentId",
+		"expectedHeadSha",
+		"APPROVED",
+		"COMMENTED",
+		"newest request",
+		"blocked/manual",
+	]) {
+		assert.ok(text.includes(field), `missing ${field}`);
+	}
+	assert.match(text, /Bot type/);
+	assert.match(text, /candidate.*not\s+whole-closeout proof/is);
+	assert.match(text, /reactions are not approval/);
+	assert.match(text, /never invent a check/i);
+	assert.ok(!/Only `adapter: github-check` is supported/.test(text));
 });
 
 test("does not equate policy labels with authenticated comment authors", async () => {
