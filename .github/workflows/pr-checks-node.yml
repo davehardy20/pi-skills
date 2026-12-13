@@ -49,9 +49,9 @@ jobs:
           # package.json locally on npm@11.19.1).
           npm install -g npm@11.19.1
           if [ "${{ steps.detect.outputs.has_lockfile }}" = "true" ]; then
-            npm ci
+            npm ci --ignore-scripts --no-audit
           else
-            npm install --no-audit
+            npm install --ignore-scripts --no-audit
           fi
 
       - name: Lint if present
@@ -106,16 +106,10 @@ jobs:
         if: steps.detect.outputs.has_build != 'true'
         run: echo "No build script detected."
 
-      - name: Dependency audit if lockfile present
-        if: steps.detect.outputs.has_audit == 'true'
-        # Advisory until a baseline run confirms no false positives; flip
-        # together with the secret scan (see Seeds follow-up).
-        continue-on-error: true
+      - name: Dependency audit after install
+        # npm install creates the local lock even when none was committed.
+        if: steps.detect.outputs.has_package_json == 'true'
         run: npm audit --audit-level=high
-
-      - name: Dependency audit not applicable
-        if: steps.detect.outputs.has_audit != 'true'
-        run: echo "No npm lockfile detected for npm audit."
 
       - name: Secret scan
         # Advisory until a baseline run confirms no false positives in
