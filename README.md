@@ -260,7 +260,10 @@ this README cannot drift from the config.
 
 Pull requests run `.github/workflows/pr-checks-node.yml` ("PR checks /
 Node"): capability detection, install, typecheck, tests, `validate:skills`,
-plus an advisory secret scan. The advisory dependency audit runs only when a
-committed lockfile exists — this repo keeps its lockfile untracked, so that
-step self-skips here. The "Typecheck and test" check is required on `main`
-via the repository ruleset.
+plus an advisory secret scan. The dependency audit runs after installation,
+using the generated local lockfile,
+and blocks high or critical advisories. This package retains its documented
+untracked-lock policy; exact tested Stryker/Vitest versions and narrow patched
+transitive overrides are in `package.json`. The host maintenance report queues
+reviewed updates rather than enabling lockfile-based proposal automation here.
+The "Typecheck and test" check is required on `main` via the repository ruleset.

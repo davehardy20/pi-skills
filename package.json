@@ -21,11 +21,19 @@
 		]
 	},
 	"devDependencies": {
-		"@stryker-mutator/core": "^10.0.0",
-		"@stryker-mutator/vitest-runner": "^10.0.0",
-		"@vitest/coverage-v8": "^4.1.11",
+		"@stryker-mutator/core": "10.1.1",
+		"@stryker-mutator/vitest-runner": "10.1.1",
+		"@vitest/coverage-v8": "4.1.12",
 		"typescript": "^5.9.0",
-		"vitest": "^4.1.9",
+		"vitest": "4.1.12",
 		"yaml": "^2.9.0"
+	},
+	"overrides": {
+		"@stryker-mutator/core": {
+			"minimatch": "11.0.12"
+		},
+		"typed-rest-client": {
+			"qs": "6.17.2"
+		}
 	}
 }
